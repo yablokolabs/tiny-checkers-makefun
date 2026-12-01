@@ -32,7 +32,9 @@ def C(b,i,c,p,o):
   if b[k]!='.'or e=='.'or e.lower()==c.lower():continue
   b[i]='.';b[j]='.';b[k]=c
   if(c=='b'and k>27)or(c=='w'and k<4):o.append(p+[k])
-  else:C(b,k,c,p+[k],o)
+  else:
+   n=len(o);C(b,k,c,p+[k],o)
+   if len(o)==n:o.append(p+[k])
   b[k]='.';b[j]=e;b[i]=c
 def A(b,m):
  b=b[:];p=b[m[0]]
@@ -50,36 +52,45 @@ def V(b,s):
  for i,c in enumerate(b):
   if c=='.':continue
   r=i//4;f=(i%4)*2+r%2;e=2*abs(3.5-f)
-  if c=='b':v+=100+3*r+(10 if r==0 else 0)-e
-  elif c=='w':v-=100+3*(7-r)+(10 if r==7 else 0)-e
-  elif c=='B':v+=130+8-e
-  else:v-=130+8-e
+  if c=='b':v+=100+2*r+(9 if r==0 else 0)-e
+  elif c=='w':v-=100+2*(7-r)+(9 if r==7 else 0)-e
+  elif c=='B':v+=162+6-e
+  else:v-=162+6-e
  return v if s=='b'else-v
 N=0
-def Q(b,s,a,B,d):
+H={}
+def Q(b,s,a,B):
  global N
  ms=M(b,s);N+=1
  if not ms:return-99999
- if d<1:return V(b,s)
+ if len(ms[0])<3:return V(b,s)
  for m in ms:
-  if len(m)<3:continue
-  x=-Q(A(b,m),'w'if s=='b'else'b',-B,-a,d-1)
+  x=-Q(A(b,m),'w'if s=='b'else'b',-B,-a)
   if x>a:a=x
-  if a>=B:break
+  if a>=B or N>26000:break
  return a
 def S(b,s,d,a,B):
  global N
  ms=M(b,s);N+=1
  if not ms:return-99999-d
- if d<1:return Q(b,s,a,B,6)if len(ms[0])>2 else V(b,s)
- for m in sorted(ms,key=lambda m:-len(m)):
+ if d<1:return Q(b,s,a,B)
+ k=(''.join(b),s);e=H.get(k);mv=e[3]if e else None
+ if len(H)>50000:H.clear()
+ if e and e[0]>=d:
+  if e[2]==0:return e[1]
+  if e[2]>0 and e[1]>=B:return e[1]
+  if e[2]<0 and e[1]<=a:return e[1]
+ a0=a;best=-1e9;bm=ms[0]
+ for m in sorted(ms,key=lambda m:(m!=mv,-8*len(m)-(5 if(b[m[0]]=='b'and m[-1]>23)or(b[m[0]]=='w'and m[-1]<8)else 0))):
   x=-S(A(b,m),'w'if s=='b'else'b',d-1,-B,-a)
+  if x>best:best=x;bm=m
   if x>a:a=x
-  if a>=B or N>7000:break
- return a
+  if a>=B or N>26000:break
+ if N<26000:H[k]=(d,best,1 if best>=B else -1 if best<=a0 else 0,bm)
+ return best
 def G(b,s):
  global N
- N=0
+ N=0;H.clear()
  ms=M(b,s)
  if len(ms)<2:return ms[0]
  best=ms[0]
@@ -88,10 +99,10 @@ def G(b,s):
   for m in ms:
    x=-S(A(b,m),'w'if s=='b'else'b',d-1,-1e9,1e9)
    if x>sc:sc=x;mv=m
-   if N>7000:break
-  if N>7000 and mv is None:break
+   if N>26000:break
+  if N>26000 and mv is None:break
   best=mv
-  if N>7000:break
+  if N>26000:break
   ms.sort(key=lambda m:m!=mv)
  return best
 def S2(i):return"abcdefgh"[(i%4)*2+(i//4)%2]+str(i//4+1)
@@ -100,6 +111,7 @@ while True:
  if g["status"]=="done":break
  while g["status"]=="your_move":
   p=g["position"]
-  g=P("/move",{"game":g["game"],"move":"".join(map(S2,G(list(p.split()[0]),p.split()[1])))})
+  q="".join(map(S2,G(list(p.split()[0]),p.split()[1])))
+  g=P("/move",{"game":g["game"],"move":q})
  print("game",g["game"],g["outcome"],g["reason"],file=sys.stderr)
 print("done",g.get("wins"),g.get("draws"),g.get("losses"),file=sys.stderr)
