@@ -37,7 +37,10 @@ def C(b,i,c,p,o):
 def A(b,m):
  b=b[:];p=b[m[0]]
  for a,c in zip(m,m[1:]):
-  if c-a in(6,8,10)or a-c in(6,8,10):b[(a+c)//2]='.'
+  for d in range(4):
+   j=T[a][d]
+   if j==c:break
+   if j>=0 and T[j][d]==c:b[j]='.';break
   b[a]='.';b[c]=p
  if p=='b'and m[-1]>27:b[m[-1]]='B'
  if p=='w'and m[-1]<4:b[m[-1]]='W'
