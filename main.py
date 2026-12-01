@@ -23,7 +23,7 @@ def M(b,s):
    if j>=0 and b[j]=='.':o.append([i,j])
  return o
 def C(b,i,c,p,o):
- for d in range(4):
+ for d in((0,1,2,3)if c.isupper()else(0,1)if c=='w'else(2,3)):
   j=T[i][d]
   if j<0:continue
   k=T[j][d]
